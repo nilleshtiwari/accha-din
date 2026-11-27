@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>अच्छा दिन</title>
+<meta name="theme-color" content="#ff9a62">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, gentle, unhurried — a friend's note on the fridge
+   IDEA: the sky outside your window, changing through the day
+   PICTURE: a live sky scene (sun/moon, hills, clouds) that follows the clock, with today's thought on it
+   COLOUR and TYPE: sky tones by hour, warm marigold accent; Tiro Devanagari Hindi + Mukta
+   LAYOUT: sky hero, then breathing bubble, small wins, gratitude jar, kindness idea */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf2,#10131f);--ink:light-dark(#2a2118,#f2ede4);--mut:light-dark(#7a6a58,#a9a3b5);--card:light-dark(#fff,#191d2c);--line:light-dark(#f0e3cf,#2a2f44);--acc:#f2a516;--acc2:light-dark(#d9480f,#ffb37a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Mukta,system-ui,sans-serif;overflow-x:clip}
+.sky{position:relative;min-height:min(78vh,560px);color:#fff;overflow:hidden;display:flex;align-items:flex-end}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.hero{position:relative;padding:28px max(5vw,18px) 34px;max-width:760px}
+.hi{font:22px Mukta;opacity:.95;margin:0}
+.thought{font:clamp(28px,6vw,46px)/1.25 'Tiro Devanagari Hindi',serif;margin:8px 0 16px;text-wrap:balance;text-shadow:0 2px 18px rgba(0,0,0,.25)}
+.btn{font:600 16px Mukta;border-radius:24px;border:0;background:var(--acc);color:#2a1a00;padding:10px 20px;min-height:44px;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(4px)}
+.btn.soft{background:var(--line);color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(5vw,16px) 60px}
+section{margin-top:34px}
+h2{font:26px/1.2 'Tiro Devanagari Hindi',serif;margin:0 0 6px}
+.mut{color:var(--mut);margin:0 0 14px}
+.breath{display:grid;place-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 16px}
+.ball{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,var(--acc) 60%,#e07b00);display:grid;place-items:center;font:600 20px Mukta;color:#2a1a00;transform:scale(.6);transition:transform 4s ease-in-out}
+.wins{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.win{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-height:56px;cursor:pointer;font:16px Mukta;color:var(--ink);text-align:left}
+.win i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--acc);display:grid;place-items:center;font-style:normal;font-size:14px}
+.win[aria-pressed=true]{background:light-dark(#fff3d6,#2b2614);border-color:var(--acc)}
+.win[aria-pressed=true] i{background:var(--acc);color:#2a1a00}
+.jarbox{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:center}
+.jarbox svg{width:200px;height:240px}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1 1 220px;font:17px Mukta;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-height:46px}
+.read{margin-top:12px;background:var(--card);border-left:4px solid var(--acc);border-radius:10px;padding:10px 14px;min-height:48px}
+.kind{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.kind p{font:22px/1.4 'Tiro Devanagari Hindi',serif;margin:0 0 12px}
+.cheer{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:24px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:5}
+@media(max-width:600px){.jarbox{grid-template-columns:minmax(0,1fr);justify-items:center}.jarbox>div{width:100%}}
+@media(prefers-reduced-motion:reduce){.ball{transition:none}.cl{animation:none!important}}
+</style></head><body>
+<div class="sky" id="sky">
+<svg id="scene" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+<div class="hero">
+<p class="hi" id="hi"></p>
+<p class="thought" id="th"></p>
+<button class="btn ghost" id="nx">एक और</button>
+</div>
+</div>
+<div class="wrap">
+
+<section>
+<h2>एक मिनट की साँस</h2>
+<p class="mut">गोला बड़ा हो तो साँस अंदर, छोटा हो तो बाहर। बस इतना।</p>
+<div class="breath"><div class="ball" id="ball">शुरू</div><button class="btn" id="bb">शुरू करें</button></div>
+</section>
+
+<section>
+<h2>आज की छोटी जीतें</h2>
+<p class="mut" id="wc">छोटे काम भी गिने जाते हैं।</p>
+<div class="wins" id="wins"></div>
+</section>
+
+<section>
+<h2>खुशियों का जार</h2>
+<p class="mut">आज की कोई भी अच्छी बात — चाय अच्छी बनी, किसी ने हँसाया, काम पूरा हुआ।</p>
+<div class="jarbox">
+<svg viewBox="0 0 200 240" id="jar" aria-label="खुशियों का जार"></svg>
+<div>
+<form id="gf"><input id="gi" maxlength="140" placeholder="आज अच्छा क्या हुआ?" required><button class="btn">डालें</button></form>
+<button class="btn soft" id="gr" style="margin-top:10px">जार से एक याद निकालें</button>
+<div class="read" id="gread">जार में जितनी यादें होंगी, बुरे दिन पर उतनी ही काम आएँगी।</div>
+</div>
+</div>
+</section>
+
+<section>
+<h2>आज किसी के लिए</h2>
+<div class="kind"><p id="kd"></p><button class="btn soft" id="kn">दूसरा idea</button></div>
+</section>
+
+</div>
+<div class="cheer" id="cheer"></div>
+
+<script>{
+const $=id=>document.getElementById(id);
+const T=['आज का दिन perfect नहीं होना चाहिए, बस थोड़ा सा अच्छा होना काफ़ी है।','तुमने पहले भी मुश्किल दिन पार किए हैं। ये भी हो जाएगा।','धीरे चलना भी चलना ही है।','एक बार में एक काम। बाकी सब इंतज़ार कर सकता है।','तुम जितना सोचते हो, उससे ज़्यादा कर चुके हो।','आराम करना भी progress का हिस्सा है।','आज खुद से उतनी ही नरमी से बात करो, जितनी किसी दोस्त से करते।','हर सुबह एक नया पन्ना है — कल की लिखावट इस पर नहीं आती।','गलती होना सीखने का सबूत है, कमज़ोरी का नहीं।','जो तुम्हारे बस में है, बस उसी पर ध्यान दो।','किसी की मुस्कान की वजह बनना, आज की सबसे बड़ी जीत हो सकती है।','तुम्हारी मेहनत दिखती है, भले ही आज किसी ने कहा न हो।','थोड़ा पानी, थोड़ी धूप, थोड़ी हँसी — दिन बन जाता है।','आज जो भी हो, तुम उसे संभाल लोगे।','अपनी छोटी जीतों पर भी ताली बजाओ।','मन भारी हो तो पाँच मिनट टहल आओ। दुनिया वहीं मिलेगी।','तुम काफ़ी हो, जैसे हो वैसे।','अच्छे दिन बनाए जाते हैं, छोटे-छोटे पलों से।'];
+const K=['किसी पुराने दोस्त को बिना वजह message करो — "तुम्हारी याद आई"।','घर पर किसी से पूछो, "आज तुम्हारा दिन कैसा रहा?" और पूरा सुनो।','किसी colleague की मेहनत की सबके सामने तारीफ़ करो।','माँ-पापा को एक छोटा सा call।','किसी अजनबी को धन्यवाद दिल से कहो — चायवाले, guard, delivery वाले को।','किसी junior की एक doubt धैर्य से समझाओ।','किसी की post पर सच्चा, अच्छा comment लिखो।','आज किसी के लिए चाय बनाओ।'];
+const W=[['💧','पानी पिया'.replace('💧','')],['','10 मिनट टहले'],['','किसी से हँसकर बात की'],['','थोड़ा stretch किया'],['','एक काम पूरा किया'],['','screen से छोटा break']].map(x=>x[1]);
+const day=new Date().toDateString(),seed=[...day].reduce((a,c)=>a+c.charCodeAt(0),0);
+let S={};try{S=JSON.parse(localStorage.getItem('goodday'))||{}}catch(e){}
+if(S.day!==day){S.day=day;S.wins=[]}S.jar=S.jar||[];
+const save=()=>{try{localStorage.setItem('goodday',JSON.stringify(S))}catch(e){}};
+let ti=seed%T.length,ki=seed%K.length,tt;
+function cheer(m){const c=$('cheer');c.textContent=m;c.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>c.style.opacity=0,2200)}
+/* sky */
+const h=new Date().getHours();
+const P=h<5||h>=20?{n:'शुभ रात्रि',a:'#0f1a3d',b:'#2a3d6e',sun:'#f4f1e0',hill:['#1b2647','#121a33'],moon:1}:h<9?{n:'सुप्रभात',a:'#ff9a62',b:'#ffd59e',sun:'#fff3c4',hill:['#c8735a','#9c5545']}:h<16?{n:'नमस्ते',a:'#3d8fe0',b:'#a8d8ff',sun:'#fff6c7',hill:['#5aa36a','#3d7f52']}:{n:'शुभ संध्या',a:'#e2604a',b:'#ffb36b',sun:'#ffe0a3',hill:['#8a4a5c','#5e3346']};
+$('hi').textContent=P.n+'! '+new Date().toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long'});
+const sx=P.moon?600:120+Math.min(1,Math.max(0,(h-5)/14))*560,sy=P.moon?120:360-Math.sin(Math.PI*Math.min(1,Math.max(0,(h-5)/14)))*250;
+const stars=P.moon?Array.from({length:40},(_,i)=>`<circle cx="${(i*197)%800}" cy="${(i*89)%300}" r="${i%3?1:1.8}" fill="#fff" opacity="${.4+(i%5)/10}"/>`).join(''):'';
+const clouds=P.moon?'':[[120,110,1],[520,70,.8],[680,170,1.1]].map(([x,y,s],i)=>`<g class="cl" style="animation:dr ${60+i*20}s linear infinite alternate"><g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity=".85"><ellipse cx="0" cy="0" rx="60" ry="22"/><ellipse cx="-28" cy="-14" rx="30" ry="22"/><ellipse cx="22" cy="-20" rx="34" ry="26"/></g></g>`).join('');
+$('scene').innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.a}"/><stop offset="1" stop-color="${P.b}"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="${P.sun}" stop-opacity=".8"/><stop offset="1" stop-color="${P.sun}" stop-opacity="0"/></radialGradient><linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient></defs><style>@keyframes dr{to{transform:translateX(60px)}}</style>
+<rect width="800" height="560" fill="url(#g)"/>${stars}<circle cx="${sx}" cy="${sy}" r="130" fill="url(#glow)"/><circle cx="${sx}" cy="${sy}" r="46" fill="${P.sun}"/>${P.moon?`<circle cx="${sx+18}" cy="${sy-10}" r="40" fill="${P.a}"/>`:''}${clouds}
+<path d="M0 400 Q160 320 320 380 T640 360 T800 370 V560 H0Z" fill="${P.hill[0]}"/><path d="M0 460 Q200 390 420 450 T800 430 V560 H0Z" fill="${P.hill[1]}"/><rect y="300" width="800" height="260" fill="url(#sh)"/>`;
+const showT=()=>{$('th').textContent=T[ti%T.length]};showT();
+$('nx').onclick=()=>{ti++;showT()};
+/* breathing: 4s in, 2s hold, 6s out x5 */
+let br=null;
+$('bb').onclick=()=>{const b=$('ball');if(br){clearTimeout(br);br=null;b.style.transform='scale(.6)';b.textContent='शुरू';$('bb').textContent='शुरू करें';return}
+ let n=0;$('bb').textContent='रोकें';
+ const step=()=>{if(n>=5){b.style.transitionDuration='2s';b.style.transform='scale(.6)';b.textContent='बहुत बढ़िया';br=null;$('bb').textContent='फिर से';cheer('शाबाश! एक मिनट सिर्फ़ अपने लिए 🌿');return}
+  b.style.transitionDuration='4s';b.style.transform='scale(1)';b.textContent='अंदर';
+  br=setTimeout(()=>{b.textContent='रुको';br=setTimeout(()=>{b.style.transitionDuration='6s';b.style.transform='scale(.6)';b.textContent='बाहर';br=setTimeout(()=>{n++;step()},6000)},2000)},4000)};step()};
+/* wins */
+const cheers=['वाह!','एक और जीत!','बढ़िया जा रहे हो','ऐसे ही चलते रहो','आज का दिन बन रहा है','सारी जीतें पूरी — कमाल!'];
+function drawWins(){$('wins').innerHTML=W.map((w,i)=>`<button class="win" data-i="${i}" aria-pressed="${S.wins.includes(i)}"><i>${S.wins.includes(i)?'✓':''}</i>${w}</button>`).join('');
+ $('wc').textContent=S.wins.length?`आज ${S.wins.length} छोटी जीतें — बढ़िया!`:'छोटे काम भी गिने जाते हैं।'}
+$('wins').onclick=e=>{const b=e.target.closest('.win');if(!b)return;const i=+b.dataset.i;
+ if(S.wins.includes(i))S.wins=S.wins.filter(x=>x!==i);else{S.wins.push(i);cheer(cheers[Math.min(S.wins.length,W.length)-1])}save();drawWins()};
+/* jar */
+function drawJar(){const n=S.jar.length,cols=['#f2a516','#ff7a59','#5fb7a6','#7aa2ff','#f06292','#9ccc65'];
+ const notes=S.jar.slice(-40).map((_,i)=>{const r=Math.floor(i/6),c=i%6;return `<rect x="${42+c*20+(r%2)*8}" y="${206-r*16}" width="16" height="12" rx="3" fill="${cols[(i*7)%6]}" transform="rotate(${(i*37)%30-15} ${50+c*20} ${212-r*16})"/>`}).join('');
+ $('jar').innerHTML=`<defs><clipPath id="jc"><path d="M50 60 Q30 70 30 100 V210 Q30 230 50 230 H150 Q170 230 170 210 V100 Q170 70 150 60Z"/></clipPath></defs><rect x="62" y="34" width="76" height="22" rx="6" fill="var(--acc2)"/><g clip-path="url(#jc)">${notes}</g><path d="M50 60 Q30 70 30 100 V210 Q30 230 50 230 H150 Q170 230 170 210 V100 Q170 70 150 60Z" fill="none" stroke="var(--mut)" stroke-width="3"/><path d="M44 100 V200" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/><text x="100" y="150" text-anchor="middle" font-family="Mukta" font-size="15" fill="var(--mut)">${n?n+' यादें':'खाली है'}</text>`}
+$('gf').onsubmit=e=>{e.preventDefault();const v=$('gi').value.trim();if(!v)return;S.jar.push({t:v,d:new Date().toLocaleDateString('hi-IN')});$('gi').value='';save();drawJar();$('gread').textContent='जार में डाल दिया ✨';cheer('एक अच्छी याद और जुड़ गई')};
+$('gr').onclick=()=>{if(!S.jar.length){$('gread').textContent='पहले कोई अच्छी बात डालो — फिर ये तुम्हें वापस सुनाएगा।';return}const x=S.jar[Math.floor(Math.random()*S.jar.length)];$('gread').textContent=`${x.d}: ${x.t}`};
+/* kindness */
+const showK=()=>{$('kd').textContent=K[ki%K.length]};showK();$('kn').onclick=()=>{ki++;showK()};
+drawWins();drawJar();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script>
+</body></html>
