@@ -46,6 +46,19 @@ input{flex:1 1 220px;font:17px Mukta;color:var(--ink);background:var(--card);bor
 .kind{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
 .kind p{font:22px/1.4 'Tiro Devanagari Hindi',serif;margin:0 0 12px}
 .cheer{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:24px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:5}
+.mood{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch}
+.mb{border:0;border-radius:22px;padding:18px 10px;min-height:120px;cursor:pointer;display:grid;place-items:center;gap:2px;font:600 16px Mukta;transition:transform .12s}
+.mb:active{transform:scale(.95)}.mb b{font:600 40px/1 'Tiro Devanagari Hindi',serif}
+.pos{background:light-dark(#e3f5e8,#16301f);color:light-dark(#1d6b3a,#7fe0a2)}
+.neg{background:light-dark(#eef0f6,#22263a);color:light-dark(#4b5170,#b4bad6)}
+.score{display:grid;place-items:center;align-content:center;padding:0 6px;text-align:center}
+.big{font:600 52px/1 'Tiro Devanagari Hindi',serif;color:var(--acc2)}
+.stars{color:var(--acc);font-size:20px;letter-spacing:2px;white-space:nowrap}
+.msg{margin:14px 0 10px;min-height:1.6em}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:18px;align-items:end;height:130px}
+.wd{display:grid;gap:4px;justify-items:center;align-self:end;font-size:13px;color:var(--mut)}
+.wd i{display:block;width:100%;max-width:34px;border-radius:8px 8px 4px 4px;background:var(--acc);min-height:4px}
+.wd.e i{background:var(--line)}.wd.t{color:var(--ink);font-weight:600}
 @media(max-width:600px){.jarbox{grid-template-columns:minmax(0,1fr);justify-items:center}.jarbox>div{width:100%}}
 @media(prefers-reduced-motion:reduce){.ball{transition:none}.cl{animation:none!important}}
 </style></head><body>
@@ -58,6 +71,19 @@ input{flex:1 1 220px;font:17px Mukta;color:var(--ink);background:var(--card);bor
 </div>
 </div>
 <div class="wrap">
+
+<section>
+<h2>आज का मन</h2>
+<p class="mut">जब भी अच्छा लगे या भारी लगे, बस एक tap। दिन भर के taps से आज का score बनेगा।</p>
+<div class="mood">
+<button class="mb pos" id="mp"><b id="pc">0</b><span>+1 अच्छा लगा</span></button>
+<div class="score"><div class="big" id="ms">–</div><div class="mut" style="margin:0">/ 5 आज</div><div class="stars" id="st"></div></div>
+<button class="mb neg" id="mn"><b id="nc">0</b><span>+1 भारी लगा</span></button>
+</div>
+<p class="msg" id="mm"></p>
+<button class="btn soft" id="mu">पिछला tap हटाएँ</button>
+<div class="week" id="wk"></div>
+</section>
 
 <section>
 <h2>एक मिनट की साँस</h2>
@@ -136,7 +162,21 @@ $('gf').onsubmit=e=>{e.preventDefault();const v=$('gi').value.trim();if(!v)retur
 $('gr').onclick=()=>{if(!S.jar.length){$('gread').textContent='पहले कोई अच्छी बात डालो — फिर ये तुम्हें वापस सुनाएगा।';return}const x=S.jar[Math.floor(Math.random()*S.jar.length)];$('gread').textContent=`${x.d}: ${x.t}`};
 /* kindness */
 const showK=()=>{$('kd').textContent=K[ki%K.length]};showK();$('kn').onclick=()=>{ki++;showK()};
-drawWins();drawJar();
+/* mood counter */
+S.log=S.log||{};const dk=iso0(new Date());S.log[dk]=S.log[dk]||{p:0,n:0,t:[]};
+function iso0(d){const z=new Date(d);z.setMinutes(z.getMinutes()-z.getTimezoneOffset());return z.toISOString().slice(0,10)}
+const scoreOf=x=>x&&(x.p+x.n)?1+4*x.p/(x.p+x.n):null;
+function drawMood(){const x=S.log[dk],s=scoreOf(x);
+ $('pc').textContent=x.p;$('nc').textContent=x.n;$('ms').textContent=s==null?'–':s.toFixed(1);
+ const f=s==null?0:Math.round(s);$('st').textContent='★'.repeat(f)+'☆'.repeat(5-f);
+ $('mm').textContent=s==null?'आज का पहला tap करो — अच्छा या भारी, दोनों ठीक हैं।':s>=4?'दिन अच्छा जा रहा है — इसे ऐसे ही चलने दो।':s>=3?'ठीक-ठाक दिन है। एक छोटी जीत और जोड़ लो?':'थोड़ा भारी दिन है। एक मिनट की साँस लो, या किसी अपने से बात कर लो।';
+ $('wk').innerHTML=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=iso0(d),v=scoreOf(S.log[k]);
+  return `<div class="wd${v==null?' e':''}${i===6?' t':''}"><span>${v==null?'':v.toFixed(1)}</span><i style="height:${v==null?4:Math.round(v/5*80)}px"></i><span>${d.toLocaleDateString('hi-IN',{weekday:'narrow'})}</span></div>`}).join('');
+ const keep=Object.keys(S.log).sort().slice(-60);S.log=Object.fromEntries(keep.map(k=>[k,S.log[k]]))}
+$('mp').onclick=()=>{const x=S.log[dk];x.p++;x.t.push('p');save();drawMood();cheer(['बढ़िया! ये पल याद रखना ✨','अच्छा लगा — नोट कर लिया','ऐसे ही पल जोड़ते रहो'][x.p%3])};
+$('mn').onclick=()=>{const x=S.log[dk];x.n++;x.t.push('n');save();drawMood();cheer('ठीक है, ऐसा होता है। एक लंबी साँस लो 🌿')};
+$('mu').onclick=()=>{const x=S.log[dk],l=x.t.pop();if(!l){cheer('आज अभी कोई tap नहीं है');return}x[l]--;save();drawMood();cheer('पिछला tap हटा दिया')};
+drawWins();drawJar();drawMood();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script>
 </body></html>
